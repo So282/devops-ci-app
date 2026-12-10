@@ -1,0 +1,27 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-main
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, linux, devops-vm]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Развернуть конфигурацию через Ansible
+        run: |
+          export PATH=$HOME/.local/bin:$PATH
+          cd ~/ansible
+          ansible-playbook site.yml
+
+      - name: Проверить приложение
+        run: |
+          curl -fsS http://127.0.0.1:5000/health
+          curl -fsS http://127.0.0.1:5000/ | head -1
